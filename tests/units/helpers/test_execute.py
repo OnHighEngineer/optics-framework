@@ -49,6 +49,28 @@ class TestNoEnabledDriverGate:
         assert execute_module.run_project(str(tmp_path), use_printer=False) is True
 
 
+class TestUppercaseCsvExtension:
+    """A project file named with `.CSV` is read as CSV after discovery, not sent to the YAML reader (#1127)."""
+
+    def test_dry_run_reads_files_with_an_uppercase_extension(self, tmp_path):
+        _make_project(tmp_path, _ALL_DISABLED_CONFIG)
+        for folder, name in (("test_cases", "test_cases"), ("modules", "modules")):
+            (tmp_path / folder / f"{name}.csv").rename(tmp_path / folder / f"{name}.CSV")
+        (tmp_path / "test_cases" / "test_cases.CSV").write_text(
+            "test_case,test_step\nTC One,Compute Total\n"
+        )
+        (tmp_path / "modules" / "modules.CSV").write_text(
+            "module_name,module_step,param_1,param_2\n"
+            "Compute Total,Evaluate,total,1 + 1\n"
+        )
+        assert execute_module.run_project(str(tmp_path), use_printer=False) is True
+
+    def test_load_modules_reads_an_uppercase_csv_as_csv(self, tmp_path):
+        path = tmp_path / "modules.CSV"
+        path.write_text("module_name,module_step,param_1,param_2\nCompute Total,Evaluate,total,1 + 1\n")
+        assert execute_module.load_modules([str(path)]).get_module_definition("Compute Total") is not None
+
+
 _APPIUM_CONFIG = """\
 driver_sources:
   - appium:
