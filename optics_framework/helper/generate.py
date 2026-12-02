@@ -615,7 +615,7 @@ def find_all_files(folder_path: str) -> dict[str, list[str]]:
 
 def _read_project_file(file_path: str, data_type: str) -> dict:
     """One file's test cases, modules or elements as the runner reads them; an element with one locator is a string."""
-    reader = CSVDataReader() if file_path.endswith(".csv") else YAMLDataReader()
+    reader = CSVDataReader() if file_path.lower().endswith(".csv") else YAMLDataReader()
     if data_type == "test_cases":
         return reader.read_test_cases(file_path)  # NOSONAR
     if data_type == "modules":
